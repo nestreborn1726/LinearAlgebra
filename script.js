@@ -61,23 +61,36 @@ const sections = document.querySelectorAll("section");
 const navLinks = document.querySelectorAll(".nav-link");
 const SCROLL_OFFSET = 120;
 
-window.addEventListener("scroll", () => {
-  let current = "";
+function updateActiveLink(currentId) {
+  navLinks.forEach(link => {
+    link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+  });
+}
+
+function handleScrollHighlight() {
+  if (!sections.length) return;
+
+  const scrollPosition = window.scrollY;
+  let current = sections[0].id;
 
   sections.forEach(section => {
     const sectionTop = section.offsetTop - SCROLL_OFFSET;
-    if (window.scrollY >= sectionTop) {
-      current = section.getAttribute("id");
+    const sectionBottom = sectionTop + section.offsetHeight;
+    if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+      current = section.id;
     }
   });
 
-  navLinks.forEach(link => {
-    link.classList.remove("active");
-    if (link.getAttribute("href") === "#" + current) {
-      link.classList.add("active");
-    }
-  });
-});
+  const nearPageBottom = window.innerHeight + scrollPosition >= document.documentElement.scrollHeight - 2;
+  if (nearPageBottom) {
+    current = sections[sections.length - 1].id;
+  }
+
+  updateActiveLink(current);
+}
+
+window.addEventListener("scroll", handleScrollHighlight, { passive: true });
+handleScrollHighlight();
 
 /* HANDLE NAV CLICKS FOR CONSISTENT HIGHLIGHTING */
 navLinks.forEach(link => {
@@ -90,8 +103,7 @@ navLinks.forEach(link => {
     const targetPosition = targetSection.getBoundingClientRect().top + window.scrollY - (SCROLL_OFFSET - 20);
     window.scrollTo({ top: targetPosition, behavior: "smooth" });
 
-    navLinks.forEach(l => l.classList.remove("active"));
-    link.classList.add("active");
+    updateActiveLink(targetId);
 
     if (window.innerWidth < 900) {
       sidebarVisible = false;
