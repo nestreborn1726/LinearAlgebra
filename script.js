@@ -59,12 +59,13 @@
 /* AUTO HIGHLIGHT ON SCROLL */
 const sections = document.querySelectorAll("section");
 const navLinks = document.querySelectorAll(".nav-link");
+const SCROLL_OFFSET = 120;
 
 window.addEventListener("scroll", () => {
   let current = "";
 
   sections.forEach(section => {
-    const sectionTop = section.offsetTop - 120;
+    const sectionTop = section.offsetTop - SCROLL_OFFSET;
     if (window.scrollY >= sectionTop) {
       current = section.getAttribute("id");
     }
@@ -74,6 +75,27 @@ window.addEventListener("scroll", () => {
     link.classList.remove("active");
     if (link.getAttribute("href") === "#" + current) {
       link.classList.add("active");
+    }
+  });
+});
+
+/* HANDLE NAV CLICKS FOR CONSISTENT HIGHLIGHTING */
+navLinks.forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    const targetId = link.getAttribute("href").replace("#", "");
+    const targetSection = document.getElementById(targetId);
+    if (!targetSection) return;
+
+    const targetPosition = targetSection.getBoundingClientRect().top + window.scrollY - (SCROLL_OFFSET - 20);
+    window.scrollTo({ top: targetPosition, behavior: "smooth" });
+
+    navLinks.forEach(l => l.classList.remove("active"));
+    link.classList.add("active");
+
+    if (window.innerWidth < 900) {
+      sidebarVisible = false;
+      sidebarClose();
     }
   });
 });
